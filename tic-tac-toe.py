@@ -74,6 +74,8 @@ def update_board(user_play, player):
     {rowC[0]:^12}|{rowC[1]:^12}|{rowC[2]:^12}
     """)
 
+
+# Function to check if the player move was a winning move, if it is a winning move then print the winning message and exit the program
 def Check_win(player):
     # Check for winning conditions
     winning_combinations = [
