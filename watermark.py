@@ -7,17 +7,27 @@ import os
 
 def add_watermark():
     # Get the image name and watermark text from the entry fields
-    image_name = imageName_value.get().strip()
+    image_name = image_name_value.get().strip()
     watermark_text = watermark_value.get()
 
-    # Check if both the image name and watermark text are provided
-    if not image_name or not watermark_text:
-        status_label.config(text="Please enter both an image name and watermark text.", fg="red")
+    # Check if the image name is provided
+    # if not set focus to the empty entry field and display an error message in the status label
+    if not image_name:
+        status_label.config(text="Please enter both an image name.", fg="red")
+        image_name_input.focus_set()  
         return
 
+    # Check if the watermark text is provided
+    # if not set focus to the empty entry field and display an error message in the status label
+    if not watermark_text:
+        status_label.config(text="Please enter a watermark text.", fg="red")
+        watermark_input.focus_set()
+        return
+        
+
     # Get the script directory and construct the full path to the image
-    Current_directory = os.path.dirname(os.path.abspath(__file__))
-    image_path = os.path.join(Current_directory, image_name)
+    current_directory = os.path.dirname(os.path.abspath(__file__))
+    image_path = os.path.join(current_directory, image_name)
 
     
 
@@ -53,7 +63,7 @@ def add_watermark():
 
             # Save the watermarked image as a PNG file with a modified name in the same directory as the script
             base_name, _ = os.path.splitext(image_name)
-            output_path = os.path.join(Current_directory, f"{base_name}_watermarked.png")
+            output_path = os.path.join(current_directory, f"{base_name}_watermarked.png")
             watermarked_image.save(output_path, format="PNG")
             watermarked_image.show()
 
@@ -85,9 +95,11 @@ upload_label.grid(row=1, column=1)
 upload_label.config(font=("Arial", 12, "bold"), padx=10, pady=10)
 
 # The entry at cell(1,2) of the grid
-imageName_value=tkinter.StringVar()
-imageName_input=tkinter.Entry(width=20, textvariable=imageName_value)
-imageName_input.grid(row=1, column=2)
+image_name_value=tkinter.StringVar()
+image_name_input=tkinter.Entry(width=20, textvariable=image_name_value)
+image_name_input.grid(row=1, column=2)
+image_name_input.focus_set()  # Set focus to the image name entry field when the application starts
+image_name_input.bind("<Return>", lambda event: watermark_input.focus_set())  # Bind the Enter key to move focus to the watermark entry field
 
 
 # Row 2
@@ -101,6 +113,7 @@ watermark_label.grid(row=2, column=1)
 watermark_value=tkinter.StringVar()
 watermark_input=tkinter.Entry(width=20, textvariable=watermark_value)
 watermark_input.grid(row=2, column=2)
+watermark_input.bind("<Return>", lambda event: add_watermark())  # Bind the Enter key to trigger the add_watermark function when pressed in the watermark entry field
 
 
 # Row 3
