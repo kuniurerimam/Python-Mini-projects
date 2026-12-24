@@ -1,0 +1,144 @@
+from tkinter import Tk
+import tkinter
+import random
+import math
+
+# constants for the GUI
+MILK = "#E1DCC9"
+BLACK = "#000000"
+ASH = "#1B1F1A"
+
+# logic for the timer
+
+# Initilaize variables and constants
+count=0
+timer_id=None
+WORD_COUNT= 30
+
+
+# Create a function to generate a random sentence(Not meaningful) that will be displayed for the uset to type 
+def generate_words():
+    words = [
+    "about", "across", "after", "again", "almost", "always", "anchor", "animal", "answer", "apple",
+    "back", "balance", "before", "behind", "better", "beyond", "breeze", "bridge", "bright", "build",
+    "camera", "candle", "canvas", "center", "change", "circle", "clever", "cloud", "code", "color",
+    "daily", "dance", "decide", "desert", "design", "detail", "dinner", "double", "dragon", "dream",
+    "each", "early", "earth", "easy", "editor", "energy", "engine", "enough", "escape", "every",
+    "fabric", "family", "fast", "field", "filter", "finger", "flight", "flower", "follow", "forest",
+    "garden", "gentle", "global", "golden", "green", "guitar", "harbor", "health", "hidden", "home",
+    "idea", "image", "impact", "island", "jacket", "journey", "jump", "just", "keep", "kitchen",
+    "ladder", "large", "later", "launch", "leader", "learn", "lesson", "letter", "light", "local",
+    "magnet", "make", "marble", "market", "memory", "method", "mirror", "modern", "moment", "music",
+    "name", "nature", "near", "network", "night", "number", "object", "ocean", "often", "orange",
+    "packet", "paper", "pattern", "pencil", "place", "planet", "plant", "puzzle", "quick", "quiet",
+    "rabbit", "random", "reach", "read", "reason", "record", "remote", "right", "river", "round",
+    "safe", "sample", "school", "screen", "script", "season", "shadow", "signal", "simple", "spring",
+    "table", "target", "think", "travel", "unique", "valley", "water", "window", "wonder", "yellow",
+]
+
+    sample_words= random.sample(words, WORD_COUNT)
+    sample_sentence= " ".join(sample_words)
+    word_label.config(text= sample_sentence)
+
+
+# Create a function to calculate the words per minute(wpm)
+def calculate_wpm(time_count):
+    time_min= time_count/60
+
+    wpm= math.floor(WORD_COUNT / time_min)
+
+    return wpm
+
+
+# create a function to start the tiimer, generate the text to type, change focus to the text_box and unbind the space bar from the start button
+def start_typing():
+    global timer_id
+
+    # Check that there is a no scheduled function if there is return nothing if there is not continue to run the function
+    if timer_id is not None:
+        return
+
+    # unbind the space keyboard kety from the root window
+    root.unbind("<space>")
+
+    # Set the focus on the textbox
+    text_box.focus_set()
+
+    # Call the generate words function
+    generate_words()
+
+    # update the identifier to a scheduled call of the counter function
+    timer_id=root.after(1000, counter)
+
+    # Disable the start button and keep the stop button normal
+    start_button.config(state="disabled")
+    stop_button.config(state= "normal")
+
+
+
+# Create a function to stop the timer, calls the calculate wpm function and resets the initialized variables
+def stop_typing():
+    global timer_id, count
+    if timer_id is not None:
+        root.after_cancel(timer_id) 
+        calculate_wpm(count)  
+        timer_id=None
+        count=0
+        
+    return
+
+
+# Create a function to handle the timer count
+def counter():
+    global count, timer_id
+    count +=1
+    timer_id=root.after(1000, counter)
+    
+
+
+# The logic for the words shown in the label
+
+# Create the root window
+root=Tk()
+root.title("Typing Speed Tool")
+root.minsize(width=1000, height=600)
+root.maxsize(width=1000, height=600)
+root.config(padx=50, pady=50, bg=ASH)
+root.bind("<space>", lambda event: start_typing())
+
+
+# Create a label
+heading_label = tkinter.Label(root, text="Typing Speed Test", font=("Arial", 24), bg=ASH, fg=MILK)
+heading_label.grid(row=1, column=2)
+
+
+# Create a canvas
+typing_canvas = tkinter.Canvas(root, width=600, height=500, bg=BLACK, relief="raised", bd=5)
+typing_canvas.grid(row=3, column=2, pady=20)
+
+# The label that will contain the words the user will type
+word_label = tkinter.Label(typing_canvas, width=70, height=8, text="Click start to begin....", font=("Arial", 14), fg=BLACK, wraplength= 500)
+word_label.grid(row=0, column=0, padx=10, pady=10)
+
+# The textbox where the user will type in
+text_box = tkinter.Text(typing_canvas, width=70, height=3, font=("Arial", 14), wrap="word")
+text_box.grid(row=1, column=0, padx=10, pady=10)
+
+
+# Create a start button
+start_button = tkinter.Button(root, text="Start", font=("Arial", 14), command= start_typing)
+start_button.grid(row=4, column=1, pady=20)
+
+
+# Create an instruction label to guide the user
+instruction_label = tkinter.Label(root, text="Click start to begin or the space bar on you keyboard", font=("Arial", 14), bg= ASH, fg= MILK)
+instruction_label.grid(row=4, column=2, pady=20)
+
+# Create a stop button
+stop_button = tkinter.Button(root, text="Stop", font=("Arial", 14), command= stop_typing)
+stop_button.grid(row=4, column=3, pady=20)
+
+
+
+if __name__ == "__main__":
+    root.mainloop()
