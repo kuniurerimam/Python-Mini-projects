@@ -79,9 +79,26 @@ def start_typing():
 # Create a function to stop the timer, calls the calculate wpm function and resets the initialized variables
 def stop_typing():
     global timer_id, count
+
+    # check that a scheduled function call exists and then cancel it
     if timer_id is not None:
         root.after_cancel(timer_id) 
-        calculate_wpm(count)  
+
+        # calculate the words per minute
+        wpm=calculate_wpm(count) 
+
+        # change the text in the word label to show the score(wpm)
+        word_label.config(text= f"Your speed is {wpm} words per minute")
+
+        # reset the interface for restart i.e clear the textbox,change focus and bind space back to the root
+        text_box.delete("1.0", tkinter.END)
+        root.focus_set()
+        root.bind("<space>", lambda event: start_typing())
+
+        # reactivate the start button
+        start_button.config(state= "normal")
+
+        # reset the initialized variables 
         timer_id=None
         count=0
         
@@ -105,6 +122,7 @@ root.minsize(width=1000, height=600)
 root.maxsize(width=1000, height=600)
 root.config(padx=50, pady=50, bg=ASH)
 root.bind("<space>", lambda event: start_typing())
+root.bind("<Return>", lambda event: stop_typing())
 
 
 # Create a label
@@ -117,7 +135,7 @@ typing_canvas = tkinter.Canvas(root, width=600, height=500, bg=BLACK, relief="ra
 typing_canvas.grid(row=3, column=2, pady=20)
 
 # The label that will contain the words the user will type
-word_label = tkinter.Label(typing_canvas, width=70, height=8, text="Click start to begin....", font=("Arial", 14), fg=BLACK, wraplength= 500)
+word_label = tkinter.Label(typing_canvas, width=70, height=8, text="Click the start button and start typing the generated words....", font=("Arial", 14), fg=BLACK, wraplength= 500)
 word_label.grid(row=0, column=0, padx=10, pady=10)
 
 # The textbox where the user will type in
@@ -131,7 +149,7 @@ start_button.grid(row=4, column=1, pady=20)
 
 
 # Create an instruction label to guide the user
-instruction_label = tkinter.Label(root, text="Click start to begin or the space bar on you keyboard", font=("Arial", 14), bg= ASH, fg= MILK)
+instruction_label = tkinter.Label(root, text="**Click start to begin or the space bar on your keyboard. **Click stop to end or enter on your keyboard", font=("Arial", 14), bg= ASH, fg= MILK, wraplength=500)
 instruction_label.grid(row=4, column=2, pady=20)
 
 # Create a stop button
