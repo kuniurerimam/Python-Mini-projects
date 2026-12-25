@@ -19,8 +19,10 @@ WORD_COUNT= random.randint(30,50)
 
 # Create a function to generate a random sentence(Not meaningful) that will be displayed for the uset to type 
 def generate_words():
+    # Make the sample_words variable a gloal variable
     global sample_words
 
+    # Create a container for the words that will be used
     WORDS= [
     "about", "across", "after", "again", "almost", "always", "anchor", "animal", "answer", "apple",
     "back", "balance", "before", "behind", "better", "beyond", "breeze", "bridge", "bright", "build",
@@ -38,9 +40,12 @@ def generate_words():
     "safe", "sample", "school", "screen", "script", "season", "shadow", "signal", "simple", "spring",
     "table", "target", "think", "travel", "unique", "valley", "water", "window", "wonder", "yellow",
 ]
-    
+
+    # Use a random sample of words to form a random sentence liek string
     sample_words= random.sample(WORDS, WORD_COUNT)
     sample_sentence= " ".join(sample_words)
+
+    # Change the text in the word_label widget to display the random sentence
     word_label.config(text= sample_sentence)
 
 
@@ -48,19 +53,24 @@ def generate_words():
 def calculate_units(time_count):
     global sample_words
 
+    # Get the input the user typed in the text box and split it by spaces to get an array of each word typed by the user then get the lenght of that array
     text_input= text_box.get("1.0", "end-1c").replace("\n","")
     each_word= text_input.split(" ")
     text_input_count= len(each_word)
+
+    # Initialize the needed variables
     mistakes=[]
     mistake_count=0
     added_words= 0 
     missed_words=0
 
+    # Check for if the user missed or added any invalid words
     if text_input_count < WORD_COUNT:
         missed_words= WORD_COUNT - text_input_count
     else:
         added_words= text_input_count- WORD_COUNT
 
+    # Check if each word in the user input is in the sample wors and manipulate the appropriate variables
     for i in range(text_input_count):
         if each_word[i] in sample_words:
             continue
@@ -68,7 +78,7 @@ def calculate_units(time_count):
         mistakes.append(each_word[i])
         mistake_count+=1
 
-     
+    # Calculate the words per minute
     time_min= time_count/60
     try:
         wpm= math.floor(WORD_COUNT / time_min)
@@ -82,7 +92,7 @@ def calculate_units(time_count):
 def start_typing():
     global timer_id
 
-    # Check that there is a no scheduled function if there is return nothing if there is not continue to run the function
+    # Check that there is a no scheduled function call, if there is return nothing if there is not continue to run the function
     if timer_id is not None:
         return
 
@@ -112,12 +122,12 @@ def stop_typing():
     if timer_id is not None:
         root.after_cancel(timer_id) 
 
-        # calculate the words per minute
+        # get the necessary units
         units=calculate_units(count) 
 
-        # change the text in the word label to show the score(wpm)
-        word_label.config(text= f"Your speed is {units[0]} words per minute. \n You missed {units[1]} words and mispelled {units[2]} words")
-        print(units[4])
+        # change the text in the word label to show the units
+        word_label.config(text= f"Your speed is {units[0]} words per minute. \n You missed {units[1]} words and made {units[2]} mistakes")
+        
         # reset the interface for restart i.e clear the textbox,change focus and bind space back to the root
         text_box.delete("1.0", tkinter.END)
         root.focus_set()
