@@ -14,7 +14,14 @@ ASH = "#1B1F1A"
 count=0
 timer_id=None
 WORD_COUNT= random.randint(30,50)
-WORDS= [
+
+
+
+# Create a function to generate a random sentence(Not meaningful) that will be displayed for the uset to type 
+def generate_words():
+    global sample_words
+
+    WORDS= [
     "about", "across", "after", "again", "almost", "always", "anchor", "animal", "answer", "apple",
     "back", "balance", "before", "behind", "better", "beyond", "breeze", "bridge", "bright", "build",
     "camera", "candle", "canvas", "center", "change", "circle", "clever", "cloud", "code", "color",
@@ -31,12 +38,7 @@ WORDS= [
     "safe", "sample", "school", "screen", "script", "season", "shadow", "signal", "simple", "spring",
     "table", "target", "think", "travel", "unique", "valley", "water", "window", "wonder", "yellow",
 ]
-
-
-# Create a function to generate a random sentence(Not meaningful) that will be displayed for the uset to type 
-def generate_words():
-    global WORDS
-
+    
     sample_words= random.sample(WORDS, WORD_COUNT)
     sample_sentence= " ".join(sample_words)
     word_label.config(text= sample_sentence)
@@ -44,9 +46,9 @@ def generate_words():
 
 # Create a function to calculate the words per minute(wpm)
 def calculate_units(time_count):
-    global WORDS
+    global sample_words
 
-    text_input= text_box.get("1.0", "end-1c")
+    text_input= text_box.get("1.0", "end-1c").replace("\n","")
     each_word= text_input.split(" ")
     text_input_count= len(each_word)
     mistakes=[]
@@ -59,10 +61,12 @@ def calculate_units(time_count):
     else:
         added_words= text_input_count- WORD_COUNT
 
-    for i in each_word:
-        if i not in WORDS:
-            mistakes.append(i)
-            mistake_count+=1
+    for i in range(text_input_count):
+        if each_word[i] in sample_words:
+            continue
+
+        mistakes.append(each_word[i])
+        mistake_count+=1
 
      
     time_min= time_count/60
@@ -71,7 +75,7 @@ def calculate_units(time_count):
     except ZeroDivisionError:
         wpm=0
 
-    return [wpm, missed_words,mistake_count, added_words]
+    return [wpm, missed_words,mistake_count, added_words, mistakes]
 
 
 # create a function to start the tiimer, generate the text to type, change focus to the text_box and unbind the space bar from the start button
@@ -113,7 +117,7 @@ def stop_typing():
 
         # change the text in the word label to show the score(wpm)
         word_label.config(text= f"Your speed is {units[0]} words per minute. \n You missed {units[1]} words and mispelled {units[2]} words")
-
+        print(units[4])
         # reset the interface for restart i.e clear the textbox,change focus and bind space back to the root
         text_box.delete("1.0", tkinter.END)
         root.focus_set()
@@ -126,7 +130,6 @@ def stop_typing():
         timer_id=None
         count=0
         
-    return
 
 
 # Create a function to handle the timer count
