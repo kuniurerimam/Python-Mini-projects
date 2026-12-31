@@ -24,9 +24,9 @@ class tiles():
         elif self.shape=="block":
             self.turtle.teleport(x=self.pos[0], y=self.pos[1])
 
-        # else:
-        #     self.turtle.shapesize(0.5,0.5,1)
-        #     self.turtle.teleport(x=self.pos[0], y=self.pos[1])
+        else:
+            self.turtle.shapesize(0.5,0.5,1)
+            self.turtle.teleport(x=self.pos[0], y=self.pos[1])
             
     # Logic for hoe each object reacts in the game
     def reaction(self):
@@ -112,8 +112,8 @@ for i in range(300):
 
 
 # Create the ball
-# ball= tiles(shape="circle", color="white", pos= [0,0] )
-# ball.position()
+ball= tiles(shape="circle", color="white", pos= [0,0] )
+ball.position()
 
 # Create a paddle to bounce the ball on
 paddle= tiles(shape="rectangle", color= "white", pos=[0,-200])
