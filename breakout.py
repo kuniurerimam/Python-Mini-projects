@@ -19,10 +19,14 @@ class tiles():
     # Position each object depending on their self.shape
     def position(self):
         if self.shape=="rectangle":
-            self.turtle.teleport(x=self.pos[1], y=self.pos[0])
-            
-        else:
             self.turtle.teleport(x=self.pos[0], y=self.pos[1])
+            
+        elif self.shape=="block":
+            self.turtle.teleport(x=self.pos[0], y=self.pos[1])
+
+        # else:
+        #     self.turtle.shapesize(0.5,0.5,1)
+        #     self.turtle.teleport(x=self.pos[0], y=self.pos[1])
             
     # Logic for hoe each object reacts in the game
     def reaction(self):
@@ -58,48 +62,61 @@ SCREENWIDTH= 640
 SCREENHEIGHT = 500
 filled_positions=[]
 
+
 # configure the screen 
 screen= Screen()
 screen.title("Beakout")
 screen.setup(width=SCREENWIDTH, height=SCREENHEIGHT)
 screen.bgcolor((0,0,0))
 screen.colormode(255)
-screen.register_shape("rectangle", ((0,10),(0,-10),(5,-10),(5,10)))
-screen.register_shape("block",((0,15),(0,-15),(10,-15),(10,15)))
+screen.register_shape("rectangle", ((0,20),(0,-20),(7,-20),(7,20)))
+screen.register_shape("block",((0,20),(0,-20),(16,-20),(16,20)))
 
 
 # Create the block tiles and place them within the -300 to 300 on the x-axis and 63 to 183 on the y-axis
 # ensuring none overlap
-for i in range(20):
+for i in range(300):
     # Get the return from the random position
     position= random_position()
 
+    # reset overlapped for the new block
+    overlapped= False
+
     # Get the range of the space inwhich the block fills
-    farthest_left=position[0]-15
-    farthest_right= position[0]+15
-    farthest_top=position[1]+5
-    farthest_buttom= position[1]-5
-    space_range= (farthest_top, farthest_buttom, farthest_left, farthest_right)
+    farthest_left=position[0]-20
+    farthest_right= position[0]+20
+    farthest_top=position[1]+8
+    farthest_buttom= position[1]-8
+    space_range= (farthest_buttom, farthest_top,  farthest_left, farthest_right)
 
 
     # Check for overlapping coordinates
-    for x in range(farthest_left-1,farthest_right+1):
-        for y in range(farthest_buttom-1,farthest_top+1):
-            print()
+    for x in range(farthest_left,farthest_right+1): # Gets the range from the left to the right of the block
+        for y in range(farthest_buttom,farthest_top+1): # Gets the range from the buttom to the top of the block
+            for i in filled_positions:# Gets each block that has been created
+                if x in range(i[2],i[3]+1) and y in range(i[0],i[1]+1):# Check if the (x,y) coordinate is in any filled positions
+                    overlapped=True
+                    break
+            if overlapped:
+                break
+        if overlapped:
+            break
 
-    while position in filled_positions:
-        position=random_position()
-    
+    # If this block overlapped then get coordinate for another block 
+    if overlapped:
+        continue
+
     tile= tiles(shape="block", color= random_color(), pos= position )
     tile.position()
-    filled_positions.append(position)
+    filled_positions.append(space_range)
 
 
 # Create the ball
-
+# ball= tiles(shape="circle", color="white", pos= [0,0] )
+# ball.position()
 
 # Create a paddle to bounce the ball on
-paddle= tiles(shape="rectangle", color= "white", pos=[-200,0])
+paddle= tiles(shape="rectangle", color= "white", pos=[0,-200])
 paddle.position()
 
 
